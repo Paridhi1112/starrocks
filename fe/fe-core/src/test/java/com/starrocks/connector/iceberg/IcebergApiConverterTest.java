@@ -838,7 +838,8 @@ public class IcebergApiConverterTest {
                 Types.NestedField.optional(2, "s", Types.StructType.of(
                         Types.NestedField.optional(3, "d32", Types.DecimalType.of(9, 2)),
                         Types.NestedField.optional(4, "d64", Types.DecimalType.of(18, 5)),
-                        Types.NestedField.optional(5, "d128", Types.DecimalType.of(38, 5)))));
+                        Types.NestedField.optional(5, "d128", Types.DecimalType.of(38, 5)))),
+                Types.NestedField.optional(6, "decimal_list", Types.ListType.ofOptional(7, Types.DecimalType.of(9, 2))));
         Table nativeTable = mock(Table.class);
         when(nativeTable.schema()).thenReturn(schema);
 
@@ -852,6 +853,8 @@ public class IcebergApiConverterTest {
         upperBounds.put(4, rawLittleEndianStat(999999999999L, 8));
         lowerBounds.put(5, rawPaddedBigEndianStat(-150000L, 16));
         upperBounds.put(5, rawPaddedBigEndianStat(250000L, 16));
+        lowerBounds.put(7, rawLittleEndianStat(-500L, 4));
+        upperBounds.put(7, rawLittleEndianStat(1000L, 4));
 
         TIcebergColumnStats columnStats = new TIcebergColumnStats();
         columnStats.setLower_bounds(lowerBounds);
@@ -868,6 +871,8 @@ public class IcebergApiConverterTest {
         assertMinimalDecimalBound(metrics.upperBounds().get(4), 18, 5, 999999999999L);
         assertMinimalDecimalBound(metrics.lowerBounds().get(5), 38, 5, -150000L);
         assertMinimalDecimalBound(metrics.upperBounds().get(5), 38, 5, 250000L);
+        assertMinimalDecimalBound(metrics.lowerBounds().get(7), 9, 2, -500L);
+        assertMinimalDecimalBound(metrics.upperBounds().get(7), 9, 2, 1000L);
         assertEquals(7, (int) Conversions.fromByteBuffer(Types.IntegerType.get(), metrics.lowerBounds().get(1)));
         assertEquals(70000, (int) Conversions.fromByteBuffer(Types.IntegerType.get(), metrics.upperBounds().get(1)));
     }
